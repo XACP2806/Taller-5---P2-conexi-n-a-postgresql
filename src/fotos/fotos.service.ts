@@ -1,4 +1,4 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Between, ILike, Repository } from 'typeorm';
 import { Foto } from './entities/foto.entity.js';
@@ -7,6 +7,8 @@ export interface FiltroFotos {
   min: number;
   max: number;
   q?: string;
+  etiqueta?: string;
+  orden?: string;
   page: number;
   limit: number;
 }
@@ -19,14 +21,22 @@ export class FotosService {
   ) {}
 
   // PASO 23: Consultar fotos con filtros y paginación
-  async findAll({ min, max, q, page, limit }: FiltroFotos) {
+  async findAll({ min, max, q, etiqueta, orden, page, limit }: FiltroFotos) {
+    if (orden !== undefined && orden !== 'asc' && orden !== 'desc') {
+      throw new BadRequestException('orden debe ser asc o desc');
+    }
+
     const [data, total] = await this.fotosRepo.findAndCount({
       where: {
         calificacion: Between(min, max),
         ...(q && { titulo: ILike(`%${q}%`) }),
+        ...(etiqueta && { etiquetas: { texto: etiqueta } }),
       },
-      relations: { etiquetas: true },
-      order: { id: 'ASC' },
+      relations: { etiquetas: true, album: true },
+      relationLoadStrategy: 'query',
+      order: orden
+        ? { calificacion: orden === 'asc' ? 'ASC' : 'DESC', id: 'ASC' }
+        : { id: 'ASC' },
       skip: (page - 1) * limit,
       take: limit,
     });
