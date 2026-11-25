@@ -9,17 +9,28 @@ import {
   ParseIntPipe,
   Patch,
   Post,
+  Query,
+  DefaultValuePipe,
+  ParseFloatPipe,
 } from '@nestjs/common';
 import { FotosService } from './fotos.service.js';
 import type { Foto } from './entities/foto.entity.js';
+
 
 @Controller('fotos')
 export class FotosController {
   constructor(private readonly fotosService: FotosService) {}
 
+// /api/fotos?min=3&max=5&q=foto&page=1&limit=5
   @Get()
-  findAll(): Promise<Foto[]> {
-    return this.fotosService.findAll();
+  findAll(
+    @Query('min', new DefaultValuePipe(0), ParseFloatPipe) min: number,
+    @Query('max', new DefaultValuePipe(5), ParseFloatPipe) max: number,
+    @Query('q') q: string | undefined,
+    @Query('page', new DefaultValuePipe(1), ParseIntPipe) page: number,
+    @Query('limit', new DefaultValuePipe(10), ParseIntPipe) limit: number,
+  ) {
+    return this.fotosService.findAll({ min, max, q, page, limit });
   }
 
   @Get(':id')
