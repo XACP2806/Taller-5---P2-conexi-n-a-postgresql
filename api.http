@@ -1,0 +1,100 @@
+### Sesion 5 - CRUD, validacion y errores
+@api = http://localhost:3000/api
+@albumId = 2
+
+### 1. Crear foto valida - 201
+# @name crearFoto
+POST {{api}}/fotos
+Content-Type: application/json
+
+{
+  "titulo": "Cerro Santa Ana",
+  "calificacion": 4.8,
+  "ruta": "https://picsum.photos/id/1/600/400",
+  "albumId": {{albumId}},
+  "etiquetas": ["Ciudad", "faro"]
+}
+
+### 2. Consultar foto creada - 200
+GET {{api}}/fotos/{{crearFoto.response.body.$.id}}
+
+### 3. Limite invalido - 400
+GET {{api}}/fotos?limit=999
+
+### 4. Cuerpo invalido y campo no permitido - 400
+POST {{api}}/fotos
+Content-Type: application/json
+
+{"titulo":"","calificacion":9,"ruta":"no-url","hack":1}
+
+### 5. Album inexistente - 400 (verificar que el ID no exista)
+POST {{api}}/fotos
+Content-Type: application/json
+
+{
+  "titulo": "Album inexistente",
+  "calificacion": 4.8,
+  "ruta": "https://picsum.photos/id/1/600/400",
+  "albumId": 99
+}
+
+### 6. Actualizar parcialmente - 200
+PATCH {{api}}/fotos/{{crearFoto.response.body.$.id}}
+Content-Type: application/json
+
+{"calificacion":2.5}
+
+### 7. Eliminar la foto de prueba - 204 sin cuerpo
+DELETE {{api}}/fotos/{{crearFoto.response.body.$.id}}
+
+### 8. Consultar despues de eliminar - 404
+GET {{api}}/fotos/{{crearFoto.response.body.$.id}}
+
+### Listado con filtros del taller anterior - 200
+GET {{api}}/fotos?etiqueta=ciudad&orden=desc&min=0&max=5&page=1&limit=5
+
+
+### Reto sesion 5 - Albumes
+### Crear album - 201
+# @name crearAlbum
+POST {{api}}/albumes
+Content-Type: application/json
+
+{"nombre":"Album de prueba sesion 5"}
+
+### Nombre repetido - 409
+POST {{api}}/albumes
+Content-Type: application/json
+
+{"nombre":"Album de prueba sesion 5"}
+
+### Nombre vacio - 400 en espanol
+POST {{api}}/albumes
+Content-Type: application/json
+
+{"nombre":""}
+
+### Actualizar album - 200
+PATCH {{api}}/albumes/{{crearAlbum.response.body.$.id}}
+Content-Type: application/json
+
+{"nombre":"Album actualizado sesion 5"}
+
+### Crear foto asociada para comprobar SET NULL - 201
+# @name fotoDelAlbum
+POST {{api}}/fotos
+Content-Type: application/json
+
+{"titulo":"Foto para probar SET NULL","calificacion":4,"ruta":"https://picsum.photos/id/1/600/400","albumId":{{crearAlbum.response.body.$.id}}}
+
+### Eliminar album - 204
+DELETE {{api}}/albumes/{{crearAlbum.response.body.$.id}}
+
+### La foto debe seguir existiendo con album null - 200
+GET {{api}}/fotos/{{fotoDelAlbum.response.body.$.id}}
+
+### Album eliminado - 404
+GET {{api}}/albumes/{{crearAlbum.response.body.$.id}}
+
+### Limpiar foto de prueba - 204
+DELETE {{api}}/fotos/{{fotoDelAlbum.response.body.$.id}}
