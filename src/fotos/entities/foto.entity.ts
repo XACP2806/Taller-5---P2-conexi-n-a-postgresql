@@ -1,4 +1,5 @@
 import { ManyToOne, ManyToMany, JoinTable } from 'typeorm';
+import { Usuario } from '../../usuarios/entities/usuario.entity.js';
 import { Album } from '../../albumes/entities/album.entity.js';
 import { Etiqueta } from './etiqueta.entity.js';
 
@@ -35,6 +36,10 @@ export class Foto {
 
   @UpdateDateColumn()
   actualizadoEn: Date;
+
+  // Las fotos anteriores pueden no tener autor.
+  @ManyToOne(() => Usuario, { nullable: true, onDelete: 'SET NULL' })
+  autor: Usuario | null;
 
   // N:1 Muchas fotos pertenecen a un álbum
 @ManyToOne(() => Album, (album) => album.fotos, {

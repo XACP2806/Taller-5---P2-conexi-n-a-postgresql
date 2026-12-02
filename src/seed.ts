@@ -1,5 +1,7 @@
 import { NestFactory } from '@nestjs/core';
 import { DataSource } from 'typeorm';
+import * as bcrypt from 'bcryptjs';
+import { Usuario, Rol } from './usuarios/entities/usuario.entity.js';
 import { AppModule } from './app.module.js';
 import { Foto } from './fotos/entities/foto.entity.js';
 import { Album } from './albumes/entities/album.entity.js';
@@ -8,6 +10,17 @@ import { Etiqueta } from './fotos/entities/etiqueta.entity.js';
 const app = await NestFactory.createApplicationContext(AppModule);
 
 const ds = app.get(DataSource);
+
+const usuariosRepo = ds.getRepository(Usuario);
+const admin = await usuariosRepo.findOneBy({ email: 'admin@album.com' });
+if (!admin) {
+  await usuariosRepo.save({
+    nombre: 'Administrador',
+    email: 'admin@album.com',
+    password: await bcrypt.hash('Admin12345', 10),
+    rol: Rol.ADMIN,
+  });
+}
 
 await ds.query(
   'TRUNCATE fotos_etiquetas, fotos, etiquetas, albumes RESTART IDENTITY CASCADE',

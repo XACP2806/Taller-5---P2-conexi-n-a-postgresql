@@ -1,3 +1,6 @@
+import type { UsuarioAutenticado } from '../auth/decorators.js';
+import { Roles, UsuarioActual } from '../auth/decorators.js';
+import { Rol } from '../usuarios/entities/usuario.entity.js';
 import {
   Body, Controller, Delete, Get, HttpCode, HttpStatus,
   Param, ParseIntPipe, Patch, Post, Query,
@@ -22,16 +25,17 @@ export class FotosController {
   }
 
   @Post()
-  create(@Body() dto: CreateFotoDto) {
-    return this.fotosService.create(dto);
+  create(@Body() dto: CreateFotoDto, @UsuarioActual() usuario: UsuarioAutenticado) {
+    return this.fotosService.create(dto, usuario.sub);
   }
 
   @Patch(':id')
-  update(@Param('id', ParseIntPipe) id: number, @Body() dto: UpdateFotoDto) {
-    return this.fotosService.update(id, dto);
+  update(@Param('id', ParseIntPipe) id: number, @Body() dto: UpdateFotoDto, @UsuarioActual() usuario: UsuarioAutenticado) {
+    return this.fotosService.update(id, dto, usuario);
   }
 
   @Delete(':id')
+  @Roles(Rol.ADMIN)
   @HttpCode(HttpStatus.NO_CONTENT)
   remove(@Param('id', ParseIntPipe) id: number) {
     return this.fotosService.remove(id);
