@@ -1,3 +1,4 @@
+import helmet from 'helmet';
 import { TypeOrmExceptionFilter } from './common/typeorm-exception.filter.js';
 import { ValidationPipe } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
@@ -7,6 +8,8 @@ async function bootstrap() {
   const app = await NestFactory.create(AppModule);
 
   app.setGlobalPrefix('api');
+  app.use(helmet());
+  app.enableCors({ origin: (process.env.CORS_ORIGIN ?? 'http://localhost:4200').split(',').map(origin => origin.trim()) });
   app.useGlobalFilters(new TypeOrmExceptionFilter());
 
   app.useGlobalPipes(
