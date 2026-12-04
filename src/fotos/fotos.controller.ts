@@ -1,3 +1,4 @@
+import { ApiTags, ApiBearerAuth } from '@nestjs/swagger';
 import type { UsuarioAutenticado } from '../auth/decorators.js';
 import { Roles, UsuarioActual } from '../auth/decorators.js';
 import { Rol } from '../usuarios/entities/usuario.entity.js';
@@ -10,6 +11,8 @@ import { CreateFotoDto } from './dto/create-foto.dto.js';
 import { UpdateFotoDto } from './dto/update-foto.dto.js';
 import { QueryFotosDto } from './dto/query-fotos.dto.js';
 
+@ApiTags('fotos')
+@ApiBearerAuth()
 @Controller('fotos')
 export class FotosController {
   constructor(private readonly fotosService: FotosService) {}
